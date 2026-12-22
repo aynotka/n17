@@ -1,0 +1,22 @@
+Copyright (c) 2026 Никишин Фёдор Евгеньевич. Все права защищены.
+Copyright (c) 2026 Fedor Nikishin. All rights reserved.
+
+Исходный код, дизайн, рендеры, тексты, видео и презентация «Студии N17»
+являются объектами авторского права (ст. 1259 ГК РФ).
+
+Репозиторий открыт только для просмотра. Без письменного разрешения автора
+запрещается копировать, изменять, распространять, публиковать, использовать
+в коммерческих или иных целях, а также создавать производные работы на основе
+любой части этого репозитория.
+
+Исключение — сторонние материалы, которые остаются под своими лицензиями:
+  - фотографии в public/img/shop/ (Wikimedia Commons, Flickr; CC0, CC BY,
+    CC BY-SA) — авторы и лицензии перечислены в public/img/shop/CREDITS.txt;
+  - библиотеки в public/vendor/ и node_modules/ — по лицензиям их авторов.
+
+По вопросам использования: fedya.nikishin@bk.ru
+
+---
+This repository is published for viewing only. No license is granted to copy,
+modify, distribute or use any part of it without the author's written permission.
+Third-party materials remain under their own licenses (see above).
