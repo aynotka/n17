@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>N17 — ИИ-ассистент для расчёта 3D-печати</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg: #08090b; --panel: #14161a; --line: #2a2d33; --text: #f2f2ef; --mute: #a3a6ad; --red: #e0322f; }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: #000; scroll-snap-type: y mandatory; }
+  body { font-family: Onest, system-ui, sans-serif; color: var(--text); }
+  .s { width: 100vw; height: 100vh; max-height: calc(100vw * 9 / 16); margin: 0 auto; scroll-snap-align: start; position: relative; overflow: hidden;
+       background: var(--bg); display: grid; align-content: center; padding: 5.5vh 5vw; aspect-ratio: 16 / 9; max-width: calc(100vh * 16 / 9); }
+  @media print { html { scroll-snap-type: none; } .s { width: 1280px; height: 720px; max-width: none; max-height: none; padding: 40px 64px; page-break-after: always; break-after: page; } @page { size: 1280px 720px; margin: 0; } }
+  h1 { font-size: clamp(34px, 5.2vw, 72px); font-weight: 700; letter-spacing: -0.04em; line-height: 0.98; }
+  h2 { font-size: clamp(24px, 2.9vw, 40px); font-weight: 600; letter-spacing: -0.03em; line-height: 1.05; margin-bottom: 2.2vh; }
+  p, li { font-size: clamp(13px, 1.35vw, 19px); line-height: 1.45; color: var(--mute); }
+  b, strong { color: var(--text); font-weight: 600; }
+  .n { position: absolute; right: 3vw; bottom: 3vh; font-size: 13px; color: #555; }
+  .two { display: grid; grid-template-columns: 1fr 1.25fr; gap: 3.5vw; align-items: center; }
+  .shot { width: 100%; border-radius: 14px; border: 1px solid var(--line); display: block; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 1.8vh 1.4vw; }
+  .card h3 { font-size: clamp(14px, 1.45vw, 20px); font-weight: 600; margin-bottom: 0.8vh; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.2vw; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vw; }
+  ul { padding-left: 1.1em; } li { margin: 0.5vh 0; }
+  code { font-family: ui-monospace, Menlo, monospace; font-size: 0.92em; color: #ffb4ad; }
+  .flow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.8vw; align-items: stretch; }
+  .flow .card { position: relative; }
+  .flow .card:not(:last-child)::after { content: '→'; position: absolute; right: -0.75vw; top: 50%; transform: translate(50%, -50%); color: var(--red); font-size: 20px; }
+  .ok { color: #7fd49a; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 1vh 0.8vw; border-bottom: 1px solid var(--line); font-size: clamp(12px, 1.2vw, 17px); color: var(--mute); vertical-align: top; }
+  td:first-child { color: var(--text); width: 42%; }
+  .red { color: var(--red); }
+  a { color: var(--text); }
+</style>
+</head>
+<body>
+
+<section class="s" style="background: linear-gradient(90deg, #000 30%, rgba(0,0,0,.55) 60%, rgba(0,0,0,.1)), #000 url(img/hello.jpg) 30% 20%/175% auto no-repeat;">
+  <div style="align-self: center; max-width: 58%;">
+    <h1>N17: ИИ-ассистент, который считает стоимость 3D-печати</h1>
+    <p style="margin-top: 2vh;">Сайт студии 3D-печати: калькулятор по реальной геометрии модели и агент-консультант с инструментами. Работает: <b>n17.teambleb.org</b></p>
+  </div>
+  <span class="n">1</span>
+</section>
+
+<section class="s">
+  <div>
+    <h2>Путь клиента: от файла до заявки за минуту</h2>
+    <div class="flow">
+      <div class="card"><h3>1. Модель или фото</h3><p>STL, OBJ, 3MF или фото детали</p></div>
+      <div class="card"><h3>2. Измерение</h3><p>Объём и габариты по сетке — в браузере, без сервера</p></div>
+      <div class="card"><h3>3. Консультация</h3><p>Агент уточняет назначение и предлагает 3 варианта</p></div>
+      <div class="card"><h3>4. Точная цена</h3><p>Формула студии; выбор в чате выставляет калькулятор</p></div>
+      <div class="card"><h3>5. Заявка</h3><p>Готовое сообщение менеджеру в Telegram</p></div>
+    </div>
+    <img class="shot" src="img/calc.jpg" alt="" style="margin-top: 3vh; max-height: 52vh; width: auto; max-width: 100%;">
+  </div>
+  <span class="n">2</span>
+</section>
+
+<section class="s">
+  <div>
+    <h2>Архитектура</h2>
+    <div class="grid3">
+      <div class="card"><h3>Браузер</h3><ul>
+        <li>three.js: разбор STL / OBJ / 3MF</li>
+        <li>объём = Σ знаковых объёмов тетраэдров, проверка замкнутости и размера</li>
+        <li>WebGL-шейдер «жидкое стекло», 3D-фон из кадров Blender</li>
+        <li>история чата 7 дней (localStorage)</li></ul></div>
+      <div class="card"><h3>Сервер Node.js</h3><ul>
+        <li>официальный Anthropic SDK, модель <b>Claude Haiku 5.5</b></li>
+        <li>цикл инструментов до 4 шагов на ответ</li>
+        <li>кэширование системного промпта</li>
+        <li>ключ API только на сервере, лимит 20 сообщений / 10 мин на IP</li></ul></div>
+      <div class="card"><h3>Общий модуль цены</h3><ul>
+        <li><code>pricing.mjs</code> — одна формула для калькулятора и для агента</li>
+        <li>пластик по объёму и плотности, время по скорости печати, ставка принтера, запуск, скидка за партию</li>
+        <li>ставки — в файле настроек, без пересборки</li></ul></div>
+    </div>
+    <p style="margin-top: 3vh;">Принцип: <b>языковая модель решает, что спросить и какой инструмент вызвать, но никогда не придумывает числа</b> — их даёт детерминированный код.</p>
+  </div>
+  <span class="n">3</span>
+</section>
+
+<section class="s">
+  <div>
+    <h2>Агент-консультант: инструменты со строгими схемами</h2>
+    <div class="grid3">
+      <div class="card"><h3><code>calculate_price</code></h3><p>Точный расчёт по материалу, слою, заполнению и количеству. Возвращает цену, граммы, часы, скидку.</p></div>
+      <div class="card"><h3><code>show_options</code></h3><p>Три варианта — «Эконом», «Оптимальный», «Прочный» — карточками в чате. Клик выставляет настройки калькулятора.</p></div>
+      <div class="card"><h3><code>offer_telegram</code></h3><p>Краткое описание заказа и кнопка в Telegram с уже заполненным сообщением.</p></div>
+    </div>
+    <div class="grid2" style="margin-top: 2.5vh;">
+      <div class="card"><h3>Ограничения</h3><ul><li>только тема 3D-печати, вежливый отказ на остальное</li><li>обработка отказов модели и ошибок API</li><li>объём — только из измеренного файла или названных клиентом размеров</li></ul></div>
+      <div class="card"><h3>Зачем агент, а не форма</h3><p>Запросы клиентов неструктурированы: текст, фото, файл, «нужна деталь для балкона». Форма не консультирует, модель без инструментов ошибается в цене. Агент сочетает диалог и точный расчёт.</p></div>
+    </div>
+  </div>
+  <span class="n">4</span>
+</section>
+
+<section class="s">
+  <div>
+    <h2>Агент-проверяющий: защита от «левых» картинок</h2>
+    <div class="two" style="align-items: start;">
+      <div>
+        <p>Каждое изображение сначала проходит отдельный запрос со структурированным ответом по JSON-схеме:</p>
+        <div class="card" style="margin-top: 1.5vh;"><p><code>kind</code>: фото предмета · чертёж · рендер модели · скриншот/документ · другое<br><code>printable</code>: можно ли напечатать<br><code>object</code>, <code>reason</code></p></div>
+        <p style="margin-top: 1.5vh;">Консультант видит картинку, <b>только если это реальный предмет</b>. Цифры и надписи на изображении не считаются данными заказа — размеры по фото всегда уточняются у клиента.</p>
+      </div>
+      <table>
+        <tr><td>Скриншот калькулятора</td><td><span class="ok">отказ</span>: «по скриншоту стоимость не посчитаю, пришлите фото детали или файл»</td></tr>
+        <tr><td>Фото корпуса экструдера</td><td><span class="ok">узнал предмет</span>, спросил размеры, количество и назначение — цену не выдумал</td></tr>
+        <tr><td>Файл STL</td><td><span class="ok">объём измерен</span> сайтом и передан агенту как проверенный факт</td></tr>
+        <tr><td>Битый файл / не модель / больше метра</td><td><span class="ok">понятное сообщение</span>, цена не показывается</td></tr>
+      </table>
+    </div>
+  </div>
+  <span class="n">5</span>
+</section>
+
+<section class="s">
+  <div>
+    <h2>Проверка работоспособности</h2>
+    <table>
+      <tr><td>«Нужен кронштейн для полки на балконе, какой пластик?»</td><td><span class="ok">✓</span> ABS ≈ 590 ₽ или PETG ≈ 530 ₽, объяснил, почему не PLA</td></tr>
+      <tr><td>«Какой пластик для детали на улице?» (на боевом сервере)</td><td><span class="ok">✓</span> PETG, разбор PLA и ABS</td></tr>
+      <tr><td>Вопрос не по теме</td><td><span class="ok">✓</span> отказ и возврат к печати</td></tr>
+      <tr><td>Цена в чате и в калькуляторе</td><td><span class="ok">✓</span> совпадают — один модуль расчёта</td></tr>
+      <tr><td>Кронштейн 80 × 40 × 65 мм, 32,8 см³</td><td><span class="ok">✓</span> PLA, 0,2 мм, 20 % — 18 г, 1 ч 10 мин, 480 ₽ с разбивкой</td></tr>
+      <tr><td>Экраны</td><td><span class="ok">✓</span> 1024×768 … 2560×1080, вертикальный 1080×1920, планшет, телефон</td></tr>
+      <tr><td>Развёртывание</td><td><span class="ok">✓</span> сервер + nginx + HTTPS, скрипты <code>deploy.sh</code> / <code>run.sh</code>, проверка <code>/api/health</code></td></tr>
+    </table>
+  </div>
+  <span class="n">6</span>
+</section>
+
+<section class="s">
+  <div class="two">
+    <div>
+      <h2>Интерфейс</h2>
+      <p>Шесть разделов: приветствие, магазин, карусель принтеров, процесс печати, расчёт с чатом, контакты.</p>
+      <p style="margin-top: 1.2vh;">Фон — 3D-сцена принтера, отрендеренная в Blender и проигрываемая кадрами при прокрутке; поверх — панели «жидкое стекло» на WebGL.</p>
+      <p style="margin-top: 1.2vh;">Адаптация под телефоны, планшеты, широкие и вертикальные мониторы.</p>
+    </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1vw;">
+      <img class="shot" src="img/shop.jpg" alt=""><img class="shot" src="img/printers.jpg" alt="">
+      <img class="shot" src="img/print.jpg" alt=""><img class="shot" src="img/hello.jpg" alt="">
+    </div>
+  </div>
+  <span class="n">7</span>
+</section>
+
+<section class="s">
+  <div class="two">
+    <div>
+      <h2>Внедрение и масштабирование</h2>
+      <ul>
+        <li><b>Студии и фермы 3D-печати</b>, мастерские, магазины принтеров и пластика — ставки, материалы и контакты в одном файле настроек.</li>
+        <li><b>Смежные услуги на заказ</b>: лазерная резка, фрезеровка, полиграфия — меняются формула и правила агента.</li>
+        <li><b>Развитие</b>: формат STEP, 3D-просмотр модели, оценка объёма по фото, CRM и онлайн-оплата, автоматический набор тестов для агента, сервис для нескольких студий.</li>
+      </ul>
+    </div>
+    <img class="shot" src="img/phone.jpg" alt="" style="max-height: 62vh; width: auto; justify-self: center;">
+  </div>
+  <span class="n">8</span>
+</section>
+
+<section class="s">
+  <div>
+    <h2>Технологический стек</h2>
+    <div class="grid2">
+      <div class="card"><h3>ИИ</h3><p>Claude Haiku 5.5 через официальный Anthropic SDK · tool use со строгими схемами · структурированный вывод (JSON Schema) · кэширование промпта · low effort для быстрых ответов</p></div>
+      <div class="card"><h3>Фронтенд</h3><p>JavaScript (ES-модули), esbuild · WebGL-шейдеры · three.js (STL / OBJ / 3MF) · вычислительная геометрия в браузере</p></div>
+      <div class="card"><h3>Бэкенд</h3><p>Node.js без фреймворков · статика + API в одном процессе · pm2 · nginx + HTTPS</p></div>
+      <div class="card"><h3>3D и графика</h3><p>Blender (EEVEE), рендер на собственном ПК с RTX 4060 · сотни кадров пролёта камеры, карусели и процесса печати</p></div>
+    </div>
+  </div>
+  <span class="n">9</span>
+</section>
+
+<section class="s" style="align-content: center;">
+  <div>
+    <h1 style="font-size: clamp(30px, 4vw, 56px);">Попробовать</h1>
+    <p style="margin-top: 3vh; font-size: clamp(16px, 1.8vw, 26px);">Сайт: <a href="https://n17.teambleb.org">n17.teambleb.org</a> — расчёт и чат на слайде «Расчёт»</p>
+    <p style="font-size: clamp(16px, 1.8vw, 26px);">Видео: <a href="https://n17.teambleb.org/demo.mp4">n17.teambleb.org/demo.mp4</a></p>
+    <p style="font-size: clamp(16px, 1.8vw, 26px);">Telegram: <a href="https://t.me/aynotka">t.me/aynotka</a></p>
+  </div>
+  <span class="n">10</span>
+</section>
+
+</body>
+</html>

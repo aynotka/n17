@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Студия N17 — 3D-печать на заказ</title>
+  <meta name="description" content="Студия N17: пришлите 3D-модель или фото, нейросеть посчитает стоимость, а мы напечатаем и отдадим готовую деталь.">
+  <meta name="theme-color" content="#000000">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- фон: кадры из Blender + жидкое стекло панелей (WebGL) -->
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <aside class="rail" data-glass aria-label="Разделы сайта">
+    <nav class="rail__nav">
+      <span class="rail__pill" aria-hidden="true"></span>
+      <a href="#hello" title="Приветствие"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Приветствие</span></a>
+      <a href="#filament" title="Пластик и периферия"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6m0 6v6M3 12h6m6 0h6"/></svg><span>Пластик</span></a>
+      <a href="#shop" title="Принтеры"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 13H6L5 8Zm4 0V6a3 3 0 0 1 6 0v2"/></svg><span>Принтеры</span></a>
+      <a href="#print" title="Печать"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3h8v6l-2 3h-4L8 9V3Zm4 9v3M5 21h14M7 18h10"/></svg><span>Печать</span></a>
+      <a href="#calc" title="Расчёт стоимости"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 0v18M4 7.5 12 12l8-4.5"/></svg><span>Расчёт</span></a>
+      <a href="#about" title="О нас и контакты"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21Z"/><circle cx="12" cy="9.500" r="2.500"/></svg><span>О нас</span></a>
+    </nav>
+    <a class="rail__out" id="railTelegram" href="#" target="_blank" rel="noopener" title="Telegram" aria-label="Наш Telegram">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m21 4-18 7 6 2m12-9-4 16-8-7m12-9L9 13m0 0v6l3-3"/></svg>
+    </a>
+  </aside>
+
+  <p class="brand" aria-hidden="true"><b>N17</b> студия 3D-печати</p>
+  <p class="loading" id="loading" aria-live="polite">Загружаю кадры…</p>
+
+  <!-- ===== Панель A: главное действие слайда ===== -->
+  <div class="panel" id="pA" data-glass>
+    <section class="page page--bare page--hello" data-s="5" aria-label="Приветствие">
+      <h1 class="hello__logo" id="title"><b>N17</b><span>студия 3D‑печати</span></h1>
+      <p class="hello__about">Печатаем детали на заказ, продаём 3D‑принтеры, пластик и&nbsp;комплектующие. Собираем и&nbsp;настраиваем принтеры, учим ими пользоваться.</p>
+    </section>
+
+    <section class="page calcpage" data-s="1" aria-label="Расчёт стоимости">
+      <div class="calcpage__cols">
+        <!-- расчёт: им управляет calc.js -->
+        <div class="calc calc--flat" id="tablet" data-state="idle" data-view="calc">
+          <header class="calc__head"><h3>Расчёт стоимости</h3><span class="calc__status" id="statusText" aria-live="polite">Готов к расчёту</span></header>
+          <button class="upload" id="dial" type="button">
+            <span class="upload__icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m0 0-5 5m5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg></span>
+            <span class="upload__text dial__idle"><b>Загрузить модель или фото</b><small>STL, OBJ, 3MF, STEP — или перетащите файл сюда</small></span>
+            <span class="upload__text dial__busy"><b>Считаю…</b><small>измеряю объём и время печати</small></span>
+            <span class="upload__text dial__done"><b id="fileName">model.stl</b><small>нажмите, чтобы загрузить другой файл</small></span>
+            <svg class="upload__ring" viewBox="0 0 100 100" aria-hidden="true"><circle id="dialProgress" cx="50" cy="50" r="47" pathLength="100"/></svg>
+          </button>
+          <div class="upload__bar"><i id="statusBar"></i></div>
+          <div class="opts">
+          <div class="opt">
+            <div class="opt__top"><span class="opt__label">Материал</span><span class="opt__tags" data-tags="material"></span></div>
+            <p class="opt__hint" data-hint="material"></p>
+            <div class="stepper" data-stepper="material">
+              <button type="button" data-dir="-1" aria-label="Предыдущий материал"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <output>PLA</output>
+              <button type="button" data-dir="1" aria-label="Следующий материал"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
+          <div class="opt">
+            <div class="opt__top"><span class="opt__label">Слой</span><span class="opt__tags" data-tags="layer"></span></div>
+            <p class="opt__hint" data-hint="layer"></p>
+            <div class="stepper" data-stepper="layer">
+              <button type="button" data-dir="-1" aria-label="Толще слой"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <output>0,2 мм</output>
+              <button type="button" data-dir="1" aria-label="Тоньше слой"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
+          <div class="opt">
+            <div class="opt__top"><span class="opt__label">Заполнение</span><span class="opt__tags" data-tags="infill"></span></div>
+            <p class="opt__hint" data-hint="infill"></p>
+            <div class="stepper" data-stepper="infill">
+              <button type="button" data-dir="-1" aria-label="Меньше заполнение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <output>20%</output>
+              <button type="button" data-dir="1" aria-label="Больше заполнение"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
+          <div class="opt">
+            <div class="opt__top"><span class="opt__label">Количество</span><span class="opt__tags" data-tags="qty"></span></div>
+            <p class="opt__hint" data-hint="qty"></p>
+            <div class="stepper" data-stepper="qty">
+              <button type="button" data-dir="-1" aria-label="Меньше"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+              <output>1</output>
+              <button type="button" data-dir="1" aria-label="Больше"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+            </div>
+          </div>
+          </div>
+          <div class="total">
+            <div class="total__price"><small>примерно</small><b id="price">—</b></div>
+            <p class="summary"><span id="weight">—</span><span id="time">—</span><span id="size"></span></p>
+          </div>
+          <p class="calc-hint" id="calcHint">Загрузите модель или опишите деталь в чате — посчитаем пластик, время и цену.</p>
+          <div class="actions actions--idle"><button class="key key--main" id="uploadBtn" type="button">Выбрать файл</button></div>
+          <div class="actions actions--busy"><button class="key" type="button" disabled>Считаю…</button></div>
+          <div class="actions actions--done">
+            <a class="key key--main" id="orderBtn" href="#" target="_blank" rel="noopener">Заказать · <span data-price>0 ₽</span></a>
+            <button class="key" id="againBtn" type="button">Другой файл</button>
+          </div>
+          <input type="file" id="fileInput" hidden accept=".stl,.obj,.3mf,.step,.stp,.ply,image/*">
+        </div>
+        <!-- чат с нейросетью: chat.js -->
+        <div class="chat chatcol">
+          <header class="chat__head"><h3>Спросите о печати</h3><button class="link" id="chatReset" type="button">Новый расчёт</button></header>
+          <div class="chat__log" id="chatLog" aria-live="polite"></div>
+          <form class="chat__form" id="chatForm">
+            <input id="chatInput" type="text" autocomplete="off" placeholder="Например: какой пластик для улицы?" aria-label="Ваш вопрос">
+            <button type="submit" aria-label="Отправить"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="page page--row" data-s="2" aria-label="Ход печати">
+      <div class="row__meter">
+        <span id="layerText">Слой 0 из 30</span>
+        <div class="bar"><i id="layerBar"></i></div>
+        <button class="link" id="replayBtn" type="button">Напечатать ещё раз</button>
+      </div>
+      <b class="row__pct" id="printPct">0%</b>
+    </section>
+
+    <section class="page product" data-s="3" aria-label="Магазин">
+      <p class="eyebrow" id="productCount">1 из 3</p>
+      <h2 id="productName">Voron 2.4</h2>
+      <p id="productLine"></p>
+      <div class="gallery" id="productGallery"></div>
+      <ul class="specs" id="productSpecs"></ul>
+      <a class="buy buy--glass buy--red" id="shopBtn" href="#" target="_blank" rel="noopener" data-glass-el><b id="productPrice"></b><span>Купить</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></i></a>
+      <a class="buy buy--glass product__all" id="allPrintersBtn" href="#" target="_blank" rel="noopener" data-glass-el><span>Все принтеры</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></i></a>
+    </section>
+
+    <section class="page page--bare shop__head" data-s="4" aria-label="Магазин">
+      <h2>Посетите наш магазин</h2>
+      <p>Пластик, комплектующие и&nbsp;принтеры — то, на&nbsp;чём печатаем сами. Заберите в&nbsp;студии или закажите доставку.</p>
+    </section>
+
+    <section class="page page--contacts page--contacts-col" data-s="0" aria-label="Где нас найти">
+      <div class="contacts__text">
+        <h2>Где нас найти</h2>
+        <p id="officeText"></p>
+        <dl class="links" id="labelRows"></dl>
+        <a class="buy" id="mapBtn" href="#" target="_blank" rel="noopener"><b id="officeHours"></b><span>Как добраться</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></i></a>
+      </div>
+      <figure class="qr">
+        <div id="qr"></div>
+        <figcaption>Наведите камеру — откроется наш Telegram</figcaption>
+      </figure>
+    </section>
+  </div>
+
+  <!-- ===== Панель B ===== -->
+  <div class="panel" id="pB" data-glass aria-hidden="false">
+    <section class="page hello__card" data-s="5">
+      <h3>Закажите печать</h3>
+      <ul class="facts">
+        <li><b>от 1 дня</b><span>срок печати</span></li>
+        <li><b>12</b><span>видов пластика</span></li>
+        <li><b>0,1 мм</b><span>точность слоя</span></li>
+      </ul>
+      <a class="buy buy--glass buy--red" href="#calc" data-glass-el><span>Рассчитать цену</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></i></a>
+    </section>
+    <section class="page" data-s="2">
+      <h2>Ваша деталь</h2>
+      <p>Пришлите модель или фото — посчитаем цену и&nbsp;напечатаем так&nbsp;же, на&nbsp;этом принтере.</p>
+      <a class="buy" href="#calc"><span>Рассчитать цену</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></i></a>
+    </section>
+    <section class="page" data-s="4">
+      <h3>Что продаём</h3>
+      <ul class="tiles tiles--3 tiles--sq" id="sellList"></ul>
+      <a class="link" id="suppliesBtn" href="#" target="_blank" rel="noopener">Весь пластик и комплектующие</a>
+    </section>
+    <section class="page" data-s="0">
+      <h3>Время работы</h3>
+      <p class="big" id="officeHours2"></p>
+      <p id="officeHow"></p>
+    </section>
+  </div>
+
+  <!-- ===== Панель C ===== -->
+  <div class="panel" id="pC" data-glass>
+    <section class="page" data-s="2">
+      <h3>Параметры печати</h3>
+      <dl class="params">
+        <dt>Слой</dt><dd>0,2 мм</dd>
+        <dt>Сопло</dt><dd>0,4 мм · 240 °C</dd>
+        <dt>Стол</dt><dd>100 °C</dd>
+        <dt>Пластик</dt><dd>ABS</dd>
+      </dl>
+    </section>
+    <section class="page page--bare page--end hello__calc" data-s="5">
+      <h2>Цену печати посчитает нейросеть</h2>
+      <p>Загрузите модель или фото детали — ИИ‑ассистент подберёт пластик и&nbsp;настройки и&nbsp;сразу назовёт стоимость. STL, 3MF, OBJ, STEP.</p>
+    </section>
+    <section class="page" data-s="0">
+      <h3>О нас</h3>
+      <p id="aboutText"></p>
+      <a class="link" href="#" target="_blank" rel="noopener" data-courses id="coursesLink"></a>
+      <p class="credit" id="modelCredit"></p>
+    </section>
+  </div>
+
+  <!-- ===== Панель D: только на слайде печати ===== -->
+  <div class="panel" id="pD" data-glass>
+    <section class="page page--bare corner" data-s="3">
+      <h2>Принтеры</h2>
+      <div class="dots" id="productDots" aria-hidden="true"></div>
+    </section>
+    <section class="page" data-s="4">
+      <h3>Принтеры</h3>
+      <ul class="tiles tiles--3" id="printerList"></ul>
+      <a class="buy buy--glass buy--red" id="printersBtn" href="#" target="_blank" rel="noopener" data-glass-el><span>Перейти в магазин</span><i aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></i></a>
+    </section>
+    <section class="page" data-s="2">
+      <h2 id="printTitle">Как идёт печать</h2>
+      <ol class="stages" id="printStages">
+        <li><b>Подготовка</b><span>модель режется на слои, стол и сопло греются</span></li>
+        <li><b>Печать</b><span>сопло выкладывает пластик слой за слоем</span></li>
+        <li><b>Готово</b><span>деталь остывает, снимаем и обрабатываем</span></li>
+      </ol>
+    </section>
+  </div>
+
+  <button class="arrow arrow--prev" id="prevBtn" data-glass type="button" aria-label="Предыдущий принтер">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 4-8 8 8 8"/></svg>
+  </button>
+  <button class="arrow arrow--next" id="nextBtn" data-glass type="button" aria-label="Следующий принтер">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg>
+  </button>
+
+  <!-- прокрутка: шесть экранов, по ним считается положение камеры -->
+  <main>
+    <div class="slide" id="hello"></div>
+    <div class="slide" id="filament"></div>
+    <div class="slide" id="shop"></div>
+    <div class="slide" id="print"></div>
+    <div class="slide" id="calc"></div>
+    <div class="slide" id="about"></div>
+  </main>
+
+  <!-- config.js — настройки (правятся вручную), frames/manifest.js — список кадров, app.js — код из src/ (npm run build) -->
+  <script src="config.js"></script>
+  <script src="vendor/qrcode.js"></script>
+  <script src="frames/manifest.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

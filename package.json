@@ -1,0 +1,16 @@
+{
+  "name": "n17-site",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/js/main.js --bundle --format=iife --minify --target=es2020 --outfile=public/app.js",
+    "watch": "npm run build -- --watch",
+    "start": "node server/index.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "three": "^0.180.0"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0"
+  }
+}

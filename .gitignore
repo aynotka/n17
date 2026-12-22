@@ -1,0 +1,33 @@
+# секреты
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.claude/
+
+# зависимости и архивы
+node_modules/
+*.zip
+.DS_Store
+
+# тяжёлые исходники и черновики
+*.psd
+/скриншоты/
+/мне нравится/
+/презин/
+/*.mp4
+/*.jpg
+/*.png
+/index.html
+
+# рендер: оставляем только скрипты
+tools/render/*
+!tools/render/*.py
+!tools/render/pc/
+tools/img-src/
+tools/demo/*
+!tools/demo/*.mjs
+!tools/demo/*.swift
+!tools/demo/*.py
+!tools/demo/кронштейн.stl

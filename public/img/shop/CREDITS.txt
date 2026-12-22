@@ -1,0 +1,13 @@
+Фото на слайде «Магазин» (обрезаны и уменьшены)
+
+pla-white.webp — «Filaments PLA», Richardspa, CC0 — https://commons.wikimedia.org/wiki/File:Filaments_PLA.jpg
+pla-red.webp — «Bobina PLA», RaquelRendo, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Bobina_PLA.jpg
+pla-blue.webp — «The new spool shape for the MakerBot Mini», Creative Tools, CC BY 2.0 — https://www.flickr.com/photos/creative_tools/12721647243
+pla-green.webp — «Filamentmladec», Ajrocket1, CC BY-SA 4.0 — https://commons.wikimedia.org/wiki/File:Filamentmladec.jpg
+hotend.webp — «Printer in working», disinterpreter, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Printer_in_working.jpg
+bed.webp — «Voron printer plate», disinterpreter, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Voron_printer_plate_-_52408844668.jpg
+voron.webp — «Voron 3D printer», disinterpreter, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Voron_3D_printer.jpg
+voron-2.webp — «Voron 3D printer 02», disinterpreter, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Voron_3D_printer_02.jpg
+ender3.webp — «Ender 3x 3D印表機 套件», kenming Wang, CC BY-SA 2.0 — https://commons.wikimedia.org/wiki/File:Ender_3x_3D%E5%8D%B0%E8%A1%A8%E6%A9%9F_%E5%A5%97%E4%BB%B6_-_49804730471.jpg
+
+Лицензии: https://creativecommons.org/licenses/by-sa/4.0/ , https://creativecommons.org/licenses/by-sa/2.0/ , https://creativecommons.org/licenses/by/2.0/ , https://creativecommons.org/publicdomain/zero/1.0/
